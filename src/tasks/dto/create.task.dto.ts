@@ -9,4 +9,6 @@ export class CreateTaskDto {
     @IsString({ message: 'descrição precisa ser uma string' })
     @MinLength(10, { message: 'nome precisa ter pelo menos 10 caracteres' })
     readonly description: string;
+
+    
 }

@@ -1,16 +1,8 @@
 import { IsBoolean, IsOptional, IsString, MinLength } from "class-validator";
+import { PartialType } from "@nestjs/mapped-types";
+import { CreateTaskDto } from "./create.task.dto";
 
-export class UpdateTaskDto {
-    @IsOptional()
-    @IsString({ message: 'nome precisa ser uma string'})
-    @MinLength(5, { message: 'nome precisa ter pelo menos 5 caracteres' })
-    readonly name?: string;
-
-    @IsOptional()
-    @IsString({ message: 'descrição precisa ser uma string' })
-    @MinLength(10, { message: 'nome precisa ter pelo menos 10 caracteres' })
-    readonly description?: string;
-
+export class UpdateTaskDto extends PartialType (CreateTaskDto) {
     @IsOptional()
     @IsBoolean()
     readonly completed?: boolean;
