@@ -1,55 +1,52 @@
-import { 
-    Controller, 
-    Get,
-    Param,
-    Query,
-    Post,
-    Put,
-    Delete,
-    Body,
-    ParseIntPipe
+import {
+	Controller,
+	Get,
+	Post,
+	Param,
+	Query,
+	Body,
+	Put,
+	Delete,
+	ParseIntPipe,
+	UseInterceptors
 } from '@nestjs/common';
 import { TasksService } from './tasks.service';
-import { CreateTaskDto } from './dto/create.task.dto';
 import { UpdateTaskDto } from './dto/update.task.dto';
+import { CreateTaskDto } from './dto/create.task.dto';
+import { PaginationDto } from '../common/dto/pagination.dto';
+import { LoggerInterceptor } from '../common/interceptors/logger.interceptor';
+import { BodyCreateTaskInterceptor } from 'src/common/interceptors/body-create-task.interceptor';
+import { AddHeaderInterceptor } from 'src/common/interceptors/add-header.interceptor';
 
 @Controller('tasks')
 export class TasksController {
-    constructor(private readonly taskService: TasksService) {}
+	constructor(private readonly taskService: TasksService) {}
 
-    //Buscar todas as tasks
-    @Get()
-    getTasks() {
-        return this.taskService.listAllTasks()
-    }
+	@Get()
+	@UseInterceptors(LoggerInterceptor)
+	@UseInterceptors(AddHeaderInterceptor)
+	findAllTasks(@Query() paginationDto: PaginationDto) {
+		return this.taskService.findAll(paginationDto)
+	}
 
-    //Buscar com filtros
-    @Get("/busca")
-    findManyTasks(@Query() queryParam: any) {
-        return this.taskService.findManyTasks(queryParam)
-    }
+	@Get(":id")
+	findOneTask(@Param('id', ParseIntPipe) id: number) {
+		return this.taskService.findOne(id)
+	}
 
-    //Buscar task por id
-    @Get(":id")
-    findSingleTask(@Param( 'id', ParseIntPipe ) id: number) {
-        return this.taskService.findOneTask(id)
-    }
+	@Post()
+	@UseInterceptors(BodyCreateTaskInterceptor)
+	createTask(@Body() createTaskDto: CreateTaskDto) {
+		return this.taskService.create(createTaskDto)
+	}
 
-    //Criar uma task
-    @Post()
-    createTask(@Body() createTaskDto: CreateTaskDto) {
-        return this.taskService.create(createTaskDto)
-    }
+	@Put(":id")
+	updateTask(@Param("id", ParseIntPipe) id: number, @Body() updateTaskDto: UpdateTaskDto) {
+		return this.taskService.update(id, updateTaskDto)
+	}
 
-    //Atualizar uma task
-    @Put(":id") //Patch
-    updateTask(@Param('id', ParseIntPipe) id: number, @Body() updateTaskDto: UpdateTaskDto){
-        return this.taskService.update(id, updateTaskDto)
-    }
-
-    //Excluir uma task
-    @Delete(":id")
-    deleteTask(@Param("id", ParseIntPipe) id: number) {
-        return this.taskService.delete(id)
-    }
+	@Delete(":id")
+	deleteTask(@Param("id", ParseIntPipe) id: number) {
+		return this.taskService.delete(id)
+	}
 }
