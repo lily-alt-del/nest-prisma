@@ -22,6 +22,7 @@ import { AddHeaderInterceptor } from 'src/common/interceptors/add-header.interce
 export class TasksController {
 	constructor(private readonly taskService: TasksService) {}
 
+	// Procurar todas as tasks
 	@Get()
 	@UseInterceptors(LoggerInterceptor)
 	@UseInterceptors(AddHeaderInterceptor)
@@ -29,22 +30,26 @@ export class TasksController {
 		return this.taskService.findAll(paginationDto)
 	}
 
+	// Procurar uma task específica por id
 	@Get(":id")
 	findOneTask(@Param('id', ParseIntPipe) id: number) {
 		return this.taskService.findOne(id)
 	}
 
+	// Criar uma nova task
 	@Post()
 	@UseInterceptors(BodyCreateTaskInterceptor)
 	createTask(@Body() createTaskDto: CreateTaskDto) {
 		return this.taskService.create(createTaskDto)
 	}
 
+	// Atualizar uma task existente
 	@Put(":id")
 	updateTask(@Param("id", ParseIntPipe) id: number, @Body() updateTaskDto: UpdateTaskDto) {
 		return this.taskService.update(id, updateTaskDto)
 	}
 
+	// Remover uma task por id
 	@Delete(":id")
 	deleteTask(@Param("id", ParseIntPipe) id: number) {
 		return this.taskService.delete(id)

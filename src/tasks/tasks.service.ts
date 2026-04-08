@@ -2,8 +2,7 @@ import { CreateTaskDto } from './dto/create.task.dto';
 import {
 	HttpException,
 	HttpStatus,
-	Injectable,
-	NotFoundException
+	Injectable
 } from '@nestjs/common';
 import { UpdateTaskDto } from './dto/update.task.dto';
 import { DatabaseService } from '../database/database.service';
@@ -14,6 +13,7 @@ import { resolvePagination } from '../common/pagination/resolvePagination';
 export class TasksService {
 	constructor(private readonly databaseService: DatabaseService) { }
 
+	// Procurar todas as tasks
 	async findAll(paginationDto: PaginationDto) {
 		//const { limit = 10, offset = 0 } = paginationDto || {};
 		const { limit, offset } = resolvePagination(paginationDto);
@@ -21,13 +21,14 @@ export class TasksService {
 			take: paginationDto.limit,
 			skip: paginationDto.offset,
 			orderBy: {
-				createdAt: 'desc' 
+				createdAt: 'desc'
 			}
 		});
 
 		return allTasks;
 	}
 
+	// Procurar uma task específica por id
 	async findOne(id: number) {
 		const task = await this.databaseService.task.findUnique({
 			where: {
@@ -40,12 +41,15 @@ export class TasksService {
 		throw new HttpException("Tarefa não encontrada", HttpStatus.NOT_FOUND);
 	}
 
+	// Criar uma nova task
 	async create(createTaskDto: CreateTaskDto) {
 		try {
 			const newTask = await this.databaseService.task.create({
 				data: {
-					title: createTaskDto.name,
-					description: createTaskDto.description
+					name: createTaskDto.name,
+					description: createTaskDto.description,
+					userId: createTaskDto.userId,
+					completed: false
 				}
 			});
 
@@ -55,6 +59,7 @@ export class TasksService {
 		}
 	}
 
+	// Atualizar uma task existente
 	async update(id: number, updateTaskDto: UpdateTaskDto) {
 		try {
 			const findTask = await this.databaseService.task.findUnique({
@@ -78,6 +83,7 @@ export class TasksService {
 		}
 	}
 
+	// Remover uma task por id
 	async delete(id: number) {
 		try {
 			const findTask = await this.databaseService.task.findUnique({

@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, MinLength } from "class-validator";
+import { IsNotEmpty, IsNumber, IsString, MinLength } from "class-validator";
 
 export class CreateTaskDto {
     @IsString({ message: 'nome precisa ser uma string'})
@@ -10,5 +10,8 @@ export class CreateTaskDto {
     @MinLength(10, { message: 'nome precisa ter pelo menos 10 caracteres' })
     readonly description: string;
 
+    @IsNumber()
+    @IsNotEmpty()
+    readonly userId: number;
     
 }
